@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c91d32">
+  <title>VIBRA7 PRO – AI PREDICTION</title>
+  <style>
+    :root {
+      --red: #d7233d;
+      --red-dark: #a91228;
+      --ink: #191a20;
+      --muted: #727583;
+      --surface: #fff;
+      --page: #f4f5f8;
+      --line: #e7e8ed;
+      --soft: #fff0f2;
+      --shadow: 0 12px 32px rgba(23, 27, 42, .08);
+      --green: #17845b;
+      --gold: #f2b84b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--page);
+      font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background .2s, color .2s;
+    }
+    body.dark {
+      --ink: #f4f4f7;
+      --muted: #a5a8b5;
+      --surface: #20212a;
+      --page: #14151b;
+      --line: #343540;
+      --soft: #351e25;
+      --shadow: 0 12px 32px rgba(0, 0, 0, .22);
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      position: sticky; top: 0; z-index: 5;
+      background: var(--surface); border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: auto; min-height: 74px; padding: 12px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .brand-mark {
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border-radius: 14px; color: white; font-size: 22px; font-weight: 900;
+      background: linear-gradient(145deg, #fa5263, #ad1027);
+      box-shadow: 0 6px 16px #d7233d44;
+    }
+    .brand-name { font-size: 18px; font-weight: 900; letter-spacing: .04em; }
+    .brand-sub { color: var(--muted); font-size: 11px; letter-spacing: .13em; }
+    .top-actions { display: flex; gap: 9px; align-items: center; }
+    .icon-btn, .nav-btn, .btn {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      border-radius: 12px; padding: 10px 14px; font-weight: 700;
+    }
+    .icon-btn { width: 42px; height: 42px; padding: 0; font-size: 18px; }
+    .nav-btn:hover, .icon-btn:hover { border-color: var(--red); color: var(--red); }
+    .btn-primary {
+      background: var(--red); border-color: var(--red); color: white;
+      box-shadow: 0 7px 18px #d7233d30;
+    }
+    .btn-primary:hover { background: var(--red-dark); }
+    .btn-small { padding: 7px 10px; border-radius: 9px; font-size: 13px; }
+    main { max-width: 1180px; min-height: calc(100vh - 150px); margin: auto; padding: 28px 22px 46px; }
+    .hero {
+      position: relative; overflow: hidden; padding: 32px; border-radius: 24px;
+      color: white; background: linear-gradient(115deg, #a91228 0%, #d7233d 55%, #f06a75 100%);
+      box-shadow: var(--shadow); margin-bottom: 26px;
+    }
+    .hero::after {
+      content: "7"; position: absolute; right: 34px; top: -66px; font-size: 240px;
+      line-height: 1; font-weight: 1000; color: #ffffff13; pointer-events: none;
+    }
+    .hero h1 { position: relative; z-index: 1; max-width: 700px; margin: 0 0 8px; font-size: clamp(28px, 4vw, 42px); line-height: 1.1; }
+    .hero p { position: relative; z-index: 1; max-width: 680px; margin: 10px 0 0; color: #fffde8; font-size: 16px; }
+    .hero-kicker { position: relative; z-index: 1; margin-bottom: 8px; font-size: 12px; font-weight: 800; letter-spacing: .18em; }
+    .notice {
+      display: flex; align-items: flex-start; gap: 11px; padding: 14px 16px;
+      border: 1px solid #f3d28e; border-radius: 14px; color: var(--ink);
+      background: color-mix(in srgb, var(--gold) 14%, var(--surface)); margin: 0 0 25px;
+    }
+    .notice strong { display: block; margin-bottom: 2px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin: 24px 0 14px; }
+    .section-head h2 { margin: 0; font-size: 22px; }
+    .section-head p { margin: 4px 0 0; color: var(--muted); }
+    .game-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
+    .game-card {
+      overflow: hidden; border: 1px solid var(--line); border-radius: 19px;
+      background: var(--surface); box-shadow: var(--shadow); transition: transform .17s, border .17s;
+    }
+    .game-card:hover { transform: translateY(-4px); border-color: #e7949e; }
+    .game-card.disabled { opacity: .55; }
+    .game-art {
+      min-height: 155px; position: relative; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; color: white; background: linear-gradient(135deg, var(--c1), var(--c2));
+    }
+    .game-art::before, .game-art::after {
+      content: ""; position: absolute; border: 1px solid #ffffff2e; border-radius: 50%;
+      width: 190px; height: 190px; transform: rotate(-25deg);
+    }
+    .game-art::after { width: 250px; height: 250px; }
+    .art-emoji { position: absolute; top: 13px; left: 17px; font-size: 38px; filter: drop-shadow(0 4px 5px #0005); }
+    .art-title { position: relative; z-index: 1; padding: 25px 12px 13px; text-align: center; font-size: clamp(19px, 2.4vw, 28px); line-height: 1.02; font-weight: 1000; text-shadow: 0 3px 10px #0006; }
+    .card-info { display: flex; gap: 12px; align-items: flex-start; padding: 14px; }
+    .card-info > div { flex: 1; min-width: 0; }
+    .card-info h3 { margin: 0; font-size: 15px; }
+    .card-info p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+    .status-pill, .demo-pill, .live-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px;
+      border-radius: 999px; background: var(--soft); color: var(--red);
+      font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    .disabled-label { color: var(--muted); background: var(--page); }
+    .page-title-row { display: flex; align-items: center; gap: 15px; margin-bottom: 18px; }
+    .back-btn { border-radius: 12px; }
+    .page-title-row h1 { margin: 0; font-size: clamp(24px, 3vw, 34px); }
+    .page-title-row p { margin: 2px 0 0; color: var(--muted); }
+    .robot-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, .8fr); gap: 18px; }
+    .panel { padding: 21px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
+    .panel h2 { margin: 0 0 14px; font-size: 18px; }
+    .robot-banner {
+      min-height: 138px; display: flex; align-items: center; gap: 18px;
+      padding: 20px; margin-bottom: 17px; border-radius: 16px; color: white;
+      background: linear-gradient(120deg, var(--c1), var(--c2));
+    }
+    .robot-emoji { font-size: 54px; }
+    .robot-banner h2 { margin: 0; font-size: 22px; }
+    .robot-banner p { margin: 3px 0 0; opacity: .85; }
+    .signal-box {
+      padding: 20px; margin: 15px 0; border-radius: 16px;
+      border: 1px solid var(--line); background: var(--page);
+    }
+    .signal-label { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .signal-value { margin: 6px 0; font-size: clamp(25px, 4vw, 36px); font-weight: 900; color: var(--red); line-height: 1.15; }
+    .signal-note { color: var(--muted); font-size: 13px; }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+    .metric { padding: 12px; border-radius: 12px; background: var(--page); }
+    .metric span { display: block; color: var(--muted); font-size: 12px; }
+    .metric strong { font-size: 18px; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+    .clock { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+    .clock:last-child { border: 0; }
+    .clock span { color: var(--muted); }
+    .history { list-style: none; margin: 0; padding: 0; }
+    .history li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .history li:last-child { border: 0; }
+    .history small { display: block; margin-top: 3px; color: var(--muted); }
+    .empty { color: var(--muted); padding: 10px 0; }
+    .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 330px; margin: 14px 0; }
+    .mine-cell {
+      aspect-ratio: 1; border: 1px solid var(--line); border-radius: 10px;
+      color: var(--ink); background: var(--page); font-weight: 800;
+    }
+    .mine-cell.recommended { background: #dff6e9; color: #12653e; border-color: #62c88e; box-shadow: inset 0 0 0 2px #62c88e44; }
+    body.dark .mine-cell.recommended { background: #17442f; color: #b6f4d0; }
+    .admin-tabs { display: flex; gap: 8px; overflow-x: auto; margin: 16px 0; padding-bottom: 4px; }
+    .admin-tab.active { background: var(--red); color: white; border-color: var(--red); }
+    .admin-content { min-height: 260px; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+    .field { display: grid; gap: 5px; flex: 1; min-width: 150px; }
+    .field label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .field input, .field select {
+      width: 100%; padding: 10px 11px; color: var(--ink);
+      background: var(--page); border: 1px solid var(--line); border-radius: 10px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 500px; }
+    th, td { padding: 11px 9px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-size: 12px; }
+    .admin-row-actions { display: flex; gap: 6px; }
+    .foot { color: var(--muted); text-align: center; padding: 18px 20px 28px; font-size: 12px; }
+    .toast {
+      position: fixed; z-index: 20; bottom: 22px; left: 50%; transform: translateX(-50%);
+      max-width: calc(100% - 30px); padding: 12px 17px; border-radius: 12px;
+      color: white; background: #24252c; box-shadow: var(--shadow);
+    }
+    .hidden { display: none !important; }
+    @media (max-width: 760px) {
+      main { padding: 19px 14px 32px; }
+      .topbar-inner { padding: 10px 14px; min-height: 64px; }
+      .brand-sub { font-size: 9px; }
+      .nav-btn { padding: 9px 10px; font-size: 13px; }
+      .hero { padding: 25px 21px; }
+      .hero::after { right: -10px; font-size: 190px; }
+      .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .game-art { min-height: 132px; }
+      .card-info { padding: 11px; }
+      .card-info .status-pill { display: none; }
+      .robot-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 390px) {
+      .game-grid { gap: 9px; }
+      .game-art { min-height: 115px; }
+      .art-title { font-size: 18px; }
+      .brand-name { font-size: 15px; }
+      .brand-mark { width: 36px; height: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="homeBrand" role="button" tabindex="0" aria-label="Accueil VIBRA7 PRO">
+        <div class="brand-mark">V7</div>
+        <div>
+          <div class="brand-name">VIBRA7 PRO</div>
+          <div class="brand-sub">PASSEZ À LA VITESSE 7</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="nav-btn" id="adminNav">⚙️ Administration</button>
+        <button class="icon-btn" id="themeBtn" aria-label="Changer de thème" title="Mode clair ou sombre">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app"></main>
+  <footer class="foot">VIBRA7 PRO · Les jeux d’argent comportent des risques. Les analyses de démonstration ne prédisent pas les résultats et ne garantissent aucun gain.</footer>
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script>
+    const games = [
+      { id:"coinflip", name:"COINFLIP", emoji:"🪙", desc:"Assistant PILE OU FACE", type:"coin", c1:"#f4a340", c2:"#b95c1e" },
+      { id:"chicken-train", name:"CHICKEN TRAIN", emoji:"🐔", desc:"Analyse de multiplicateurs", type:"mult", c1:"#e94232", c2:"#a71324" },
+      { id:"lucky-jet", name:"LUCKY JET", emoji:"🛩️", desc:"Analyse de multiplicateurs et signaux", type:"mult", c1:"#7851dd", c2:"#342184" },
+      { id:"mines", name:"MINES", emoji:"💎", desc:"Assistant de grille 5×5", type:"mines", c1:"#3187a9", c2:"#16445f" },
+      { id:"aviator", name:"AVIATOR", emoji:"✈️", desc:"Analyse de multiplicateurs", type:"mult", c1:"#cb2634", c2:"#6d101b" },
+      { id:"crash", name:"CRASH", emoji:"🚀", desc:"Analyse des tendances et multiplicateurs", type:"mult", c1:"#2579e8", c2:"#102c6c" },
+      { id:"meta-crash", name:"META CRASH", emoji:"🪙", desc:"Analyse des tendances", type:"trend", c1:"#2a9ad4", c2:"#123a82" },
+      { id:"rocket-queen", name:"ROCKET QUEEN", emoji:"👑", desc:"Analyse de multiplicateurs", type:"mult", c1:"#a944d4", c2:"#52167e" },
+      { id:"mines-1win", name:"MINES 1WIN", emoji:"💣", desc:"Assistant de grille 5×5", type:"mines", c1:"#139de4", c2:"#0b3c9b" }
+    ];
+    const state = {
+      route: "home", currentGame: null, dark: false, histories: {},
+      enabled: Object.fromEntries(games.map(g => [g.id, true])),
+      names: Object.fromEntries(games.map(g => [g.id, g.name])),
+      emojis: Object.fromEntries(games.map(g => [g.id, g.emoji])),
+      admin: false, adminTab: "robots", users: [{name:"Demo", access:"Actif"}],
+      activities: [], selectedMineCells: [], mineRevealed: false
+    };
+    const app = document.getElementById("app");
+    const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+    function toast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message; el.classList.remove("hidden");
+      clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+    function logActivity(message) {
+      state.activities.unshift({message, time:new Date().toLocaleString("fr-FR")});
+      state.activities = state.activities.slice(0, 60);
+    }
+    function getGame(id) { return games.find(g => g.id === id); }
+    function nowString() { return new Date().toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit", second:"2-digit"}); }
+    function goHome() { state.route = "home"; state.currentGame = null; render(); window.scrollTo(0,0); }
+    function openGame(id) {
+      if (!state.enabled[id]) { toast("Ce robot est actuellement désactivé."); return; }
+      state.route = "robot"; state.currentGame = id; state.mineRevealed = false; state.selectedMineCells = [];
+      render(); window.scrollTo(0,0);
+    }
+    document.getElementById("homeBrand").addEventListener("click", goHome);
+    document.getElementById("homeBrand").addEventListener("keydown", e => { if (e.key === "Enter") goHome(); });
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      state.dark = !state.dark; document.body.classList.toggle("dark", state.dark);
+      document.getElementById("themeBtn").textContent = state.dark ? "☀" : "☾";
+    });
+    document.getElementById("adminNav").addEventListener("click", () => {
+      state.route = "admin"; render(); window.scrollTo(0,0);
+    });
+
+    function render() {
+      if (state.route === "home") renderHome();
+      else if (state.route === "robot") renderRobot();
+      else renderAdmin();
+    }
+    function renderHome() {
+      app.innerHTML = `
+        <section class="hero">
+          <div class="hero-kicker">VIBRA7 PRO · AI PREDICTION</div>
+          <h1>PASSEZ À LA VITESSE 7.</h1>
+          <p>Explorez neuf assistants indépendants, conçus pour présenter des analyses de démonstration dans une interface simple et professionnelle.</p>
+        </section>
+        <div class="notice">
+          <span aria-hidden="true">⚠️</span>
+          <div><strong>Mode démonstration — aucune donnée de jeu en direct</strong>
+          Les signaux, probabilités et multiplicateurs générés par cette interface sont simulés à titre illustratif. Ils ne prédisent pas les résultats d’un jeu aléatoire et ne garantissent aucun gain.</div>
+        </div>
+        <div class="section-head"><div><h2>Vos robots</h2><p>Choisissez un jeu pour ouvrir son assistant indépendant.</p></div><span class="status-pill">9 ROBOTS</span></div>
+        <section class="game-grid">${games.map(g => `
+          <article class="game-card ${state.enabled[g.id] ? "" : "disabled"}" data-game="${g.id}" tabindex="0" role="button" aria-label="Ouvrir ${escapeHtml(state.names[g.id])}">
+            <div class="game-art" style="--c1:${g.c1};--c2:${g.c2}">
+              <span class="art-emoji">${escapeHtml(state.emojis[g.id])}</span>
+              <div class="art-title">${escapeHtml(state.names[g.id])}</div>
+            </div>
+            <div class="card-info">
+              <div><h3>${escapeHtml(state.names[g.id])}</h3><p>${escapeHtml(g.desc)}</p></div>
+              <span class="status-pill ${state.enabled[g.id] ? "" : "disabled-label"}">${state.enabled[g.id] ? "OUVRIR" : "DÉSACTIVÉ"}</span>
+            </div>
+          </article>`).join("")}
+        </section>`;
+      app.querySelectorAll("[data-game]").forEach(card => {
+        card.addEventListener("click", () => openGame(card.dataset.game));
+        card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") openGame(card.dataset.game); });
+      });
+    }
+    function renderRobot() {
+      const g = getGame(state.currentGame);
+      if (!g) return goHome();
+      const history = state.histories[g.id] || [];
+      const last = history[0];
+      let signalMarkup = last ? `
+        <div class="signal-box">
+          <div class="signal-label">Signal proposé · simulation</div>
+          <div class="signal-value">${escapeHtml(last.signal)}</div>
+          <div class="signal-note">${escapeHtml(last.note)}</div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><span>Confiance estimée*</span><strong>${last.confidence}%</strong></div>
+          <div class="metric"><span>Mode</span><strong>Démo</strong></div>
+        </div>` : `<div class="signal-box"><div class="signal-label">En attente d’analyse</div><div class="signal-note">Démarrez l’analyse pour afficher un exemple simulé, clairement identifié comme tel.</div></div>`;
+      let minesMarkup = "";
+      if (g.type === "mines") {
+        minesMarkup = `<div class="panel" style="margin-top:17px">
+          <h2>Grille 5×5 · ${state.mineRevealed ? "cases suggérées en démo" : "aucune case sélectionnée"}</h2>
+          <p class="signal-note">Les cases vertes sont un tirage de démonstration. Elles ne savent pas où se trouvent les mines et ne garantissent pas une case sûre.</p>
+          <div class="mines-grid" aria-label="Grille de démonstration">${Array.from({length:25}, (_,i) => `<button class="mine-cell ${state.selectedMineCells.includes(i) ? "recommended" : ""}" aria-label="Case ${i+1}${state.selectedMineCells.includes(i) ? ", suggestion démo" : ""}" title="Case ${i+1}">${state.selectedMineCells.includes(i) ? "✦" : (i+1)}</button>`).join("")}</div>
+          <span class="demo-pill">✦ SUGGESTIONS SIMULÉES</span>
+        </div>`;
+      }
+      app.innerHTML = `
+        <div class="page-title-row">
+          <button class="btn back-btn" id="backHome">← Retour</button>
+          <div><h1>${escapeHtml(state.names[g.id])}</h1><p>Robot indépendant · mode démonstration</p></div>
+        </div>
+        <div class="robot-layout">
+          <section>
+            <div class="robot-banner" style="--c1:${g.c1};--c2:${g.c2}">
+              <span class="robot-emoji">${escapeHtml(state.emojis[g.id])}</span>
+              <div><h2>${escapeHtml(state.names[g.id])} AI</h2><p>Assistant d’analyse illustratif</p></div>
+            </div>
+            <div class="panel">
+              <span class="demo-pill">● SIMULATION — AUCUNE SOURCE EN DIRECT</span>
+              ${signalMarkup}
+              <div class="action-row">
+                <button class="btn btn-primary" id="analyzeBtn">▶ Démarrer l’analyse</button>
+                <button class="btn" i
